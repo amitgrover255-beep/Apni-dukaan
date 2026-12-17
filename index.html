@@ -221,6 +221,26 @@ document.querySelector(".container").style.display = "none";
     alert("Approve नहीं हुआ: " + error.message);
   }
   }
+  async function customerLogin() {
+  const email = document.getElementById("customerEmail").value.trim();
+  const password = document.getElementById("customerPassword").value;
+  const message = document.getElementById("customerMessage");
+
+  try {
+    const result = await auth.signInWithEmailAndPassword(email, password);
+    const doc = await db.collection("users").doc(result.user.uid).get();
+
+    if (!doc.exists || doc.data().status !== "approved") {
+      message.textContent = "आपका अकाउंट अभी Approved नहीं है।";
+      await auth.signOut();
+      return;
+    }
+
+    message.textContent = "लॉगिन सफल! स्वागत है।";
+  } catch (error) {
+    message.textContent = "लॉगिन नहीं हुआ: " + error.message;
+  }
+}
   async function registerUser(event) {
   event.preventDefault();
 
