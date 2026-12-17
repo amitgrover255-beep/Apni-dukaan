@@ -189,10 +189,29 @@ document.querySelector(".container").style.display = "none";
         " | स्थिति: " + (user.status || "नहीं दी");
 
       list.appendChild(item);
+      if (user.status === "pending") {
+  const btn = document.createElement("button");
+  btn.textContent = "Approve करें";
+  btn.onclick = () => approveUser(doc.id);
+  list.appendChild(btn);
+    }
     });
 
   } catch (error) {
     list.textContent = "यूजर लोड नहीं हुए। अनुमति जाँचें।";
+  }
+  }
+  async function approveUser(uid) {
+  try {
+    await db.collection("users").doc(uid).update({
+      status: "approved"
+    });
+
+    alert("यूजर अप्रूव हो गया!");
+    loadUsers();
+
+  } catch (error) {
+    alert("Approve नहीं हुआ: " + error.message);
   }
   }
   async function registerUser(event) {
