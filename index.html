@@ -27,6 +27,7 @@ h2{font-size:20px}
 .cart-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #eee}
 .cart-row button{padding:7px 10px;border:0;border-radius:5px;background:#e0eee5}
 input,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font-size:15px}
+  select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font-size:15px}
 .note{font-size:13px;color:#666;line-height:1.5}
 footer{text-align:center;padding:20px;color:#666}
 @media(min-width:600px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -87,11 +88,32 @@ footer{text-align:center;padding:20px;color:#666}
 <textarea id="address" rows="3" placeholder="पूरा पता" required></textarea>
 <button class="submit" type="submit">डेमो ऑर्डर बनाएँ</button>
 </form>
-<p class="note">यह अभी डेमो है। ऑर्डर किसी दुकानदार को नहीं भेजा जाएगा। असली ऑर्डर के लिए आगे सर्वर और डेटाबेस जोड़ेंगे।</p>
+<p class="note">यह अभी डेमो है। ऑर्डर किसी दुकानदार को नहीं भेजा जाएगा। असली ऑर्डर के लिए आगे सर्वर और डेटाबेस जोड़ें
+</p>
 </div>
 
 <div class="section">
-<h2>🤝 दुकानदार बनें</h2>
+<h2>📝 नया अकाउंट बनाएँ</h2>
+
+<form onsubmit="registerUser(event)">
+<input id="regName" placeholder="आपका नाम" required>
+<input id="regEmail" type="email" placeholder="ईमेल" required>
+<input id="regMobile" type="tel" maxlength="10" placeholder="मोबाइल नंबर" required>
+<input id="regPassword" type="password" minlength="6" placeholder="पासवर्ड (6 अक्षर)" required>
+
+<select id="regRole" required>
+<option value="">अपनी भूमिका चुनें</option>
+<option value="customer">ग्राहक</option>
+<option value="shopkeeper">दुकानदार</option>
+<option value="rider">डिलीवरी राइडर</option>
+</select>
+
+<button class="submit" type="submit">रजिस्टर करें</button>
+<p id="registerMessage"></p>
+</form>
+</div>
+<div class="section">
+  <h2>🤝 दुकानदार बनें</h2>
 <p>अपनी दुकान Apni Dukaan पर जोड़ें और ज्यादा ग्राहकों तक पहुँचें।</p>
 </div>
 <div class="section">
@@ -171,6 +193,41 @@ document.querySelector(".container").style.display = "none";
 
   } catch (error) {
     list.textContent = "यूजर लोड नहीं हुए। अनुमति जाँचें।";
+  }
+  }
+  async function registerUser(event) {
+  event.preventDefault();
+
+  const name = document.getElementById("regName").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const mobile = document.getElementById("regMobile").value.trim();
+  const password = document.getElementById("regPassword").value;
+  const role = document.getElementById("regRole").value;
+  const message = document.getElementById("registerMessage");
+
+  message.textContent = "रजिस्ट्रेशन हो रहा है...";
+
+  try {
+    const result = await auth.createUserWithEmailAndPassword(email, password);
+    const uid = result.user.uid;
+
+    await db.collection("users").doc(uid).set({
+      uid: uid,
+      name: name,
+      email: email,
+      mobile: mobile,
+      role: role,
+      status: "pending",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    message.textContent = "रजिस्ट्रेशन सफल! Owner की मंजूरी के बाद अकाउंट सक्रिय होगा।";
+    message.style.color = "green";
+    event.target.reset();
+    await auth.signOut();
+
+  } catch (error) {
+    message.textContent = "रजिस्ट्रेशन नहीं हुआ: " + (error.message || "फिर कोशिश करें");
   }
   }
 const categories=["सभी","किराना","कपड़े","मेडिकल","मोबाइल/इलेक्ट्रॉनिक्स","जूते-चप्पल","हार्डवेयर","कॉस्मेटिक्स","फर्नीचर","मिठाई/बेकरी","स्टेशनरी","फल-सब्जियाँ","गिफ्ट/खिलौने","बर्तन","ऑटो पार्ट्स","अन्य"];
