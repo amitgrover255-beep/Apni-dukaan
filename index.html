@@ -2,74 +2,188 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Apni Dukaan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apni Dukaan - Hansi</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f7f4;color:#222}
-header{background:#087b43;color:white;padding:18px;text-align:center}
-header h2{margin:0;font-size:25px}
-header p{margin:7px 0 0}
-.search{padding:14px}
-input{width:100%;padding:13px;border:1px solid #ccc;border-radius:9px;font-size:16px}
-h3{padding:0 14px;margin-top:12px}
-.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px}
-.category{background:white;border-radius:12px;padding:17px 8px;text-align:center;box-shadow:0 2px 6px #ddd;font-weight:bold}
-.category span{display:block;font-size:30px;margin-bottom:8px}
-.welcome{margin:12px;padding:18px;background:#e1f4e8;border-radius:12px;text-align:center}
-.welcome h3{padding:0}
-.info{margin:12px;padding:15px;background:white;border-radius:12px;line-height:1.6}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:13px 3px;box-shadow:0 -2px 8px #ddd}
-nav span{text-align:center;font-size:13px}
-main{padding-bottom:75px}
+header{background:#087b43;color:white;text-align:center;padding:18px}
+header h1{margin:0;font-size:27px}
+header p{margin:6px 0 0}
+.container{max-width:900px;margin:auto;padding:12px}
+h2{font-size:20px}
+.search{width:100%;padding:14px;border:1px solid #ccc;border-radius:9px;font-size:16px}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+.categories button{white-space:nowrap;border:0;background:#e0eee5;padding:11px 14px;border-radius:20px}
+.categories button.active{background:#087b43;color:white}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product{background:white;padding:12px;border-radius:12px;box-shadow:0 2px 6px #ddd}
+.emoji{font-size:36px}
+.product h3{font-size:16px;margin:8px 0}
+.product p{font-size:13px;color:#666}
+.price{font-weight:bold;color:#087b43;font-size:18px}
+.add,.submit{width:100%;padding:11px;background:#087b43;color:white;border:0;border-radius:8px;margin-top:8px}
+.section{background:white;padding:15px;border-radius:12px;margin-top:18px}
+.cart-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #eee}
+.cart-row button{padding:7px 10px;border:0;border-radius:5px;background:#e0eee5}
+input,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font-size:15px}
+.note{font-size:13px;color:#666;line-height:1.5}
+footer{text-align:center;padding:20px;color:#666}
+@media(min-width:600px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header>
-<h2>🛍️ Apni Dukaan</h2>
-<p>हर दुकान आपके मोबाइल पर</p>
+<h1>🛍️ Apni Dukaan</h1>
+<p>हर दुकान आपके मोबाइल पर | Hansi, Haryana</p>
 </header>
-<main>
-<div class="search">
-<input type="search" placeholder="🔍 सामान या दुकान खोजें">
+<div class="container">
+<h2>🔍 सामान खोजें</h2>
+<input class="search" id="search" placeholder="सामान या दुकान खोजें..." oninput="showProducts()">
+
+<h2>🏪 सभी दुकानें</h2>
+<div class="categories" id="categories"></div>
+
+<h2>🛍️ सामान की लिस्ट <span class="note">(डेमो प्रोडक्ट)</span></h2>
+<div class="products" id="products"></div>
+
+<div class="section">
+<h2>🛒 आपका कार्ट</h2>
+<div id="cartItems">अभी कार्ट खाली है।</div>
+<h3>कुल कीमत: ₹<span id="total">0</span></h3>
+<button class="add" onclick="clearCart()">कार्ट खाली करें</button>
 </div>
-<div class="welcome">
-<h3>नमस्ते! स्वागत है ❤️</h3>
-अपने शहर की हर तरह की दुकान अब एक जगह।
-<p><b>जल्द ही Hansi में शुरू होगा!</b></p>
+
+<div class="section">
+<h2>📦 ऑर्डर की जानकारी</h2>
+<form onsubmit="placeOrder(event)">
+<input id="customerName" placeholder="आपका नाम" required>
+<input id="mobile" type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" required>
+<textarea id="address" rows="3" placeholder="पूरा पता" required></textarea>
+<button class="submit" type="submit">डेमो ऑर्डर बनाएँ</button>
+</form>
+<p class="note">यह अभी डेमो है। ऑर्डर किसी दुकानदार को नहीं भेजा जाएगा। असली ऑर्डर के लिए आगे सर्वर और डेटाबेस जोड़ेंगे।</p>
 </div>
-<h3>🏪 दुकान की कैटेगरी</h3>
-<div class="categories">
-<div class="category"><span>🌾</span>किराना</div>
-<div class="category"><span>👕</span>कपड़े</div>
-<div class="category"><span>💊</span>मेडिकल</div>
-<div class="category"><span>📱</span>मोबाइल और इलेक्ट्रॉनिक्स</div>
-<div class="category"><span>👟</span>जूते-चप्पल</div>
-<div class="category"><span>🔧</span>हार्डवेयर</div>
-<div class="category"><span>💄</span>कॉस्मेटिक्स</div>
-<div class="category"><span>🪑</span>फर्नीचर</div>
-<div class="category"><span>🍰</span>मिठाई और बेकरी</div>
-<div class="category"><span>📚</span>स्टेशनरी और किताबें</div>
-<div class="category"><span>🍎</span>फल और सब्जियाँ</div>
-<div class="category"><span>🎁</span>गिफ्ट और खिलौने</div>
-<div class="category"><span>🍽️</span>बर्तन</div>
-<div class="category"><span>🔩</span>ऑटो पार्ट्स</div>
-<div class="category"><span>🏬</span>अन्य सभी दुकानें</div>
+
+<div class="section">
+<h2>🤝 दुकानदार बनें</h2>
+<p>अपनी दुकान Apni Dukaan पर जोड़ें और ज्यादा ग्राहकों तक पहुँचें।</p>
 </div>
-<div class="info">
-<h3>🤝 दुकानदारों के लिए</h3>
-अपनी दुकान Apni Dukaan पर जोड़ें और अपने शहर के ज्यादा ग्राहकों तक पहुँचें।
+<div class="section">
+<h2>🚴 डिलीवरी पार्टनर बनें</h2>
+<p>डिलीवरी राइडर बनकर ऑर्डर पहुँचाएँ और कमाई करें।</p>
 </div>
-<div class="info">
-<h3>🚴 डिलीवरी पार्टनर</h3>
-डिलीवरी राइडर बनकर ऑर्डर पहुँचाएँ और कमाई करें।
 </div>
-</main>
-<nav>
-<span>🏠<br>होम</span>
-<span>🏪<br>दुकानें</span>
-<span>📦<br>ऑर्डर</span>
-<span>👤<br>अकाउंट</span>
-</nav>
+<footer>Apni Dukaan © 2026 | Hansi, Haryana</footer>
+
+<script>
+const categories=["सभी","किराना","कपड़े","मेडिकल","मोबाइल/इलेक्ट्रॉनिक्स","जूते-चप्पल","हार्डवेयर","कॉस्मेटिक्स","फर्नीचर","मिठाई/बेकरी","स्टेशनरी","फल-सब्जियाँ","गिफ्ट/खिलौने","बर्तन","ऑटो पार्ट्स","अन्य"];
+
+const productsList=[
+{name:"चावल 1 किलो",category:"किराना",price:60,emoji:"🍚"},
+{name:"खाने का तेल 1 लीटर",category:"किराना",price:140,emoji:"🫗"},
+{name:"चीनी 1 किलो",category:"किराना",price:45,emoji:"🍬"},
+{name:"टी-शर्ट",category:"कपड़े",price:249,emoji:"👕"},
+{name:"कुर्ती",category:"कपड़े",price:399,emoji:"👗"},
+{name:"फर्स्ट एड बॉक्स",category:"मेडिकल",price:120,emoji:"🩹"},
+{name:"मोबाइल चार्जर",category:"मोबाइल/इलेक्ट्रॉनिक्स",price:199,emoji:"🔌"},
+{name:"ईयरफोन",category:"मोबाइल/इलेक्ट्रॉनिक्स",price:149,emoji:"🎧"},
+{name:"चप्पल",category:"जूते-चप्पल",price:149,emoji:"🩴"},
+{name:"हथौड़ा",category:"हार्डवेयर",price:120,emoji:"🔨"},
+{name:"फेस क्रीम",category:"कॉस्मेटिक्स",price:99,emoji:"🧴"},
+{name:"प्लास्टिक कुर्सी",category:"फर्नीचर",price:450,emoji:"🪑"},
+{name:"बिस्कुट पैकेट",category:"मिठाई/बेकरी",price:20,emoji:"🍪"},
+{name:"कॉपी",category:"स्टेशनरी",price:40,emoji:"📓"},
+{name:"सेब 1 किलो",category:"फल-सब्जियाँ",price:120,emoji:"🍎"},
+{name:"टेडी बियर",category:"गिफ्ट/खिलौने",price:199,emoji:"🧸"},
+{name:"स्टील प्लेट",category:"बर्तन",price:80,emoji:"🍽️"},
+{name:"बाइक इंजन ऑयल",category:"ऑटो पार्ट्स",price:250,emoji:"🏍️"},
+{name:"गिफ्ट आइटम",category:"अन्य",price:150,emoji:"🎁"}
+];
+
+let selectedCategory="सभी";
+let cart=[];
+
+function showCategories(){
+const box=document.getElementById("categories");
+box.innerHTML="";
+categories.forEach(category=>{
+const button=document.createElement("button");
+button.textContent=category;
+button.className=category===selectedCategory?"active":"";
+button.onclick=()=>{
+selectedCategory=category;
+showCategories();
+showProducts();
+};
+box.appendChild(button);
+});
+}
+
+function showProducts(){
+const search=document.getElementById("search").value.toLowerCase();
+const box=document.getElementById("products");
+box.innerHTML="";
+const filtered=productsList.filter(product=>{
+const matchCategory=selectedCategory==="सभी"||product.category===selectedCategory;
+const matchSearch=product.name.toLowerCase().includes(search)||product.category.toLowerCase().includes(search);
+return matchCategory&&matchSearch;
+});
+if(filtered.length===0){box.textContent="कोई सामान नहीं मिला।";return;}
+filtered.forEach(product=>{
+const card=document.createElement("div");
+card.className="product";
+card.innerHTML=`<div class="emoji">${product.emoji}</div><h3>${product.name}</h3><p>${product.category}</p><div class="price">₹${product.price}</div><button class="add">कार्ट में डालें</button>`;
+card.querySelector("button").onclick=()=>addCart(product.name);
+box.appendChild(card);
+});
+}
+
+function addCart(name){
+const product=productsList.find(p=>p.name===name);
+const existing=cart.find(p=>p.name===name);
+if(existing)existing.qty++;
+else cart.push({...product,qty:1});
+showCart();
+}
+
+function changeQty(name,change){
+const item=cart.find(p=>p.name===name);
+if(!item)return;
+item.qty+=change;
+if(item.qty<=0)cart=cart.filter(p=>p.name!==name);
+showCart();
+}
+
+function showCart(){
+const box=document.getElementById("cartItems");
+box.innerHTML="";
+let total=0;
+if(cart.length===0)box.textContent="अभी कार्ट खाली है।";
+cart.forEach(item=>{
+total+=item.price*item.qty;
+const row=document.createElement("div");
+row.className="cart-row";
+row.innerHTML=`<span>${item.name}<br>₹${item.price} × ${item.qty}</span><span><button class="minus">−</button> ${item.qty} <button class="plus">+</button></span>`;
+row.querySelector(".minus").onclick=()=>changeQty(item.name,-1);
+row.querySelector(".plus").onclick=()=>changeQty(item.name,1);
+box.appendChild(row);
+});
+document.getElementById("total").textContent=total;
+}
+
+function clearCart(){cart=[];showCart();}
+
+function placeOrder(event){
+event.preventDefault();
+if(cart.length===0){alert("पहले कार्ट में सामान डालें।");return;}
+const name=document.getElementById("customerName").value;
+alert("धन्यवाद "+name+"! आपका डेमो ऑर्डर तैयार है। यह दुकानदार को नहीं भेजा गया है।");
+}
+
+showCategories();
+showProducts();
+showCart();
+</script>
 </body>
 </html>
