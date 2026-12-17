@@ -1,1 +1,86 @@
  index.html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apni Dukaan</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f7f4;color:#222}
+header{background:#16834a;color:white;padding:20px}
+header h2{margin:0}
+header p{margin:6px 0 0}
+.search{padding:15px}
+.search input{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px}
+main{padding:15px;padding-bottom:80px}
+.banner{background:#dff5e7;padding:20px;border-radius:15px}
+.banner h2{color:#16834a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;padding:15px;border-radius:12px}
+.emoji{font-size:35px}
+.price{color:#16834a;font-weight:bold}
+button{background:#16834a;color:white;border:0;padding:12px;border-radius:8px;width:100%;margin-top:10px}
+nav{position:fixed;bottom:0;background:white;width:100%;display:flex;justify-content:space-around;padding:14px}
+nav a{color:#16834a;text-decoration:none;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h2>🛍️ Apni Dukaan</h2>
+<p>हर दुकान आपके मोबाइल पर</p>
+</header>
+<div class="search">
+<input placeholder="🔍 सामान या दुकान खोजें">
+</div>
+<main>
+<div class="banner">
+<h2>नमस्ते! स्वागत है ❤️</h2>
+<p>अपने आसपास की दुकानों से सामान मंगवाएँ।</p>
+<strong>जल्द ही Hansi में शुरू होगा!</strong>
+</div>
+
+<h3>🛒 सामान की कैटेगरी</h3>
+<div class="grid">
+<div class="card"><div class="emoji">🌾</div><b>किराना</b></div>
+<div class="card"><div class="emoji">🥛</div><b>डेयरी</b></div>
+<div class="card"><div class="emoji">🍎</div><b>फल और सब्जियाँ</b></div>
+<div class="card"><div class="emoji">🧴</div><b>पर्सनल केयर</b></div>
+</div>
+
+<h3>⭐ लोकप्रिय सामान</h3>
+<div class="grid">
+<div class="card">
+<div class="emoji">🍚</div>
+<b>चावल</b><p>1 किलो</p>
+<div class="price">₹80</div>
+<button onclick="alert('ऑर्डर सुविधा जल्द आएगी')">ऑर्डर करें</button>
+</div>
+<div class="card">
+<div class="emoji">🫗</div>
+<b>खाने का तेल</b><p>1 लीटर</p>
+<div class="price">₹140</div>
+<button onclick="alert('ऑर्डर सुविधा जल्द आएगी')">ऑर्डर करें</button>
+</div>
+<div class="card">
+<div class="emoji">🥔</div>
+<b>आलू</b><p>1 किलो</p>
+<div class="price">₹30</div>
+<button onclick="alert('ऑर्डर सुविधा जल्द आएगी')">ऑर्डर करें</button>
+</div>
+<div class="card">
+<div class="emoji">🍪</div>
+<b>बिस्कुट</b><p>पैकेट</p>
+<div class="price">₹20</div>
+<button onclick="alert('ऑर्डर सुविधा जल्द आएगी')">ऑर्डर करें</button>
+</div>
+</div>
+</main>
+<nav>
+<a href="#">🏠 होम</a>
+<a href="#">🛍️ दुकान</a>
+<a href="#">📦 ऑर्डर</a>
+<a href="#">👤 अकाउंट</a>
+</nav>
+</body>
+</html>
