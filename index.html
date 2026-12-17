@@ -128,7 +128,8 @@ const db = firebase.firestore();
 
     if (ownerDoc.exists && ownerDoc.data().owner === true) {
       message.textContent = "Owner Login सफल हुआ!";
-      alert("स्वागत है Owner जी!");
+alert("स्वागत है Owner जी!");document.getElementById("ownerDashboard").style.display = "block";
+document.querySelector(".container").style.display = "none";
     } else {
       await auth.signOut();
       message.textContent = "आपको Owner की अनुमति नहीं है।";
