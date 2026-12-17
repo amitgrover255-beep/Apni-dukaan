@@ -37,6 +37,13 @@ footer{text-align:center;padding:20px;color:#666}
 <h1>🛍️ Apni Dukaan</h1>
 <p>हर दुकान आपके मोबाइल पर | Hansi, Haryana</p>
 </header>
+  <div class="section">
+<h2>🔐 Owner Login</h2>
+<input id="ownerEmail" type="email" placeholder="Owner Gmail">
+<input id="ownerPassword" type="password" placeholder="Password">
+<button class="submit" onclick="ownerLogin()">Login करें</button>
+<p id="loginMessage"></p>
+  </div>
 <div class="container">
 <h2>🔍 सामान खोजें</h2>
 <input class="search" id="search" placeholder="सामान या दुकान खोजें..." oninput="showProducts()">
@@ -91,6 +98,30 @@ footer{text-align:center;padding:20px;color:#666}
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
+  async function ownerLogin() {
+  const email = document.getElementById("ownerEmail").value.trim();
+  const password = document.getElementById("ownerPassword").value;
+  const message = document.getElementById("loginMessage");
+
+  message.textContent = "Login हो रहा है...";
+
+  try {
+    const result = await auth.signInWithEmailAndPassword(email, password);
+    const uid = result.user.uid;
+
+    const ownerDoc = await db.collection("admins").doc(uid).get();
+
+    if (ownerDoc.exists && ownerDoc.data().owner === true) {
+      message.textContent = "Owner Login सफल हुआ!";
+      alert("स्वागत है Owner जी!");
+    } else {
+      await auth.signOut();
+      message.textContent = "आपको Owner की अनुमति नहीं है।";
+    }
+  } catch (error) {
+    message.textContent = "Login नहीं हुआ। Email या Password जाँचें।";
+  }
+  }
 const categories=["सभी","किराना","कपड़े","मेडिकल","मोबाइल/इलेक्ट्रॉनिक्स","जूते-चप्पल","हार्डवेयर","कॉस्मेटिक्स","फर्नीचर","मिठाई/बेकरी","स्टेशनरी","फल-सब्जियाँ","गिफ्ट/खिलौने","बर्तन","ऑटो पार्ट्स","अन्य"];
 
 const productsList=[
