@@ -75,8 +75,22 @@ footer{text-align:center;padding:20px;color:#666}
 </div>
 </div>
 <footer>Apni Dukaan © 2026 | Hansi, Haryana</footer>
-
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
+  const firebaseConfig = {
+  apiKey: "AIzaSyDzunPXDPBUx685u1KI7uNKyOZ0Kk48kbs",
+  authDomain: "apni-dukaan-da917.firebaseapp.com",
+  projectId: "apni-dukaan-da917",
+  storageBucket: "apni-dukaan-da917.firebasestorage.app",
+  messagingSenderId: "769304618136",
+  appId: "1:769304618136:web:9930bc86fd4e52d9da9ced"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
 const categories=["सभी","किराना","कपड़े","मेडिकल","मोबाइल/इलेक्ट्रॉनिक्स","जूते-चप्पल","हार्डवेयर","कॉस्मेटिक्स","फर्नीचर","मिठाई/बेकरी","स्टेशनरी","फल-सब्जियाँ","गिफ्ट/खिलौने","बर्तन","ऑटो पार्ट्स","अन्य"];
 
 const productsList=[
