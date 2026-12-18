@@ -231,6 +231,56 @@ document.querySelector(".container").style.display = "none";
     list.textContent = "यूजर लोड नहीं हुए। अनुमति जाँचें।";
   }
   }
+  async function loadShops() {
+  const panel = document.getElementById("shopsPanel");
+  const list = document.getElementById("shopsList");
+
+  panel.style.display = "block";
+  list.textContent = "दुकानें लोड हो रही हैं...";
+
+  try {
+    const snapshot = await db.collection("shops").get();
+
+    if (snapshot.empty) {
+      list.textContent = "अभी कोई दुकान रजिस्टर नहीं हुई है।";
+      return;
+    }
+
+    list.innerHTML = "";
+
+    for (const doc of snapshot.docs) {
+      const shop = doc.data();
+
+      const privateDoc = await db
+        .collection("shopPrivate")
+        .doc(doc.id)
+        .get();
+
+      const privateData = privateDoc.exists
+        ? privateDoc.data()
+        : {};
+
+      const item = document.createElement("div");
+      item.className = "section";
+
+      const details = document.createElement("p");
+      details.textContent =
+        "दुकान: " + (shop.shopName || "नहीं दिया") +
+        " | इलाका: " + (shop.area || "नहीं दिया") +
+        " | कैटेगरी: " + (shop.category || "नहीं दी") +
+        " | मालिक: " + (privateData.ownerName || "नहीं दिया") +
+        " | मोबाइल: " + (privateData.mobile || "नहीं दिया") +
+        " | पता: " + (privateData.address || "नहीं दिया") +
+        " | स्थिति: " + (shop.status || "नहीं दी");
+
+      item.appendChild(details);
+      list.appendChild(item);
+    }
+
+  } catch (error) {
+    list.textContent = "दुकानें लोड नहीं हुईं: " + error.message;
+  }
+}
   async function approveUser(uid) {
   try {
     await db.collection("users").doc(uid).update({
