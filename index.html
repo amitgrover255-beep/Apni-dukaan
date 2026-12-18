@@ -86,6 +86,42 @@ footer{text-align:center;padding:20px;color:#666}
   <button onclick="customerLogin()">Login करें</button>
   <p id="customerMessage"></p>
 </div>
+  <div class="section">
+  <h2>🔐 Shopkeeper Login</h2>
+  <input id="shopkeeperEmail" type="email" placeholder="Shopkeeper Gmail">
+  <input id="shopkeeperPassword" type="password" placeholder="Password">
+  <button onclick="shopkeeperLogin()">Login करें</button>
+  <p id="shopkeeperMessage"></p>
+</div>
+  <div class="section">
+  <h2>🚴 Rider Login</h2>
+  <input id="riderEmail" type="email" placeholder="Rider Gmail">
+  <input id="riderPassword" type="password" placeholder="Password">
+  <button onclick="riderLogin()">Login करें</button>
+  <p id="riderMessage"></p>
+</div>
+  <div class="section" id="riderDashboard" style="display:none;">
+  <h2>🚴 Rider Dashboard</h2>
+
+  <h3>आपका डिलीवरी स्टेटस</h3>
+  <p id="riderStatus">Offline</p>
+
+  <button onclick="setRiderStatus('online')">
+    Online हों
+  </button>
+
+  <button onclick="setRiderStatus('offline')">
+    Offline हों
+  </button>
+
+  <h3>📦 आपके ऑर्डर</h3>
+  <div id="riderOrders">
+    अभी कोई ऑर्डर नहीं है।
+  </div>
+
+  <h3>💰 आपकी कमाई</h3>
+  <p id="riderEarnings">₹0</p>
+</div>
 <h2>🔍 सामान खोजें</h2>
 <input class="search" id="search" placeholder="सामान या दुकान खोजें..." oninput="showProducts()">
 
@@ -465,23 +501,156 @@ async function loadShops() {
   }
   async function customerLogin() {
   const email = document.getElementById("customerEmail").value.trim();
-    
   const password = document.getElementById("customerPassword").value;
   const message = document.getElementById("customerMessage");
+
+  message.textContent = "Login हो रहा है...";
 
   try {
     const result = await auth.signInWithEmailAndPassword(email, password);
     const doc = await db.collection("users").doc(result.user.uid).get();
 
-    if (!doc.exists || doc.data().status !== "approved") {
-      message.textContent = "आपका अकाउंट अभी Approved नहीं है।";
+    if (!doc.exists) {
+      message.textContent = "यूजर की जानकारी नहीं मिली।";
+      await auth.signOut();
+      return;
+    }
+
+    const userData = doc.data();
+
+    if (userData.role !== "customer") {
+      message.textContent = "यह Customer अकाउंट नहीं है। सही Login इस्तेमाल करें।";
+      await auth.signOut();
+      return;
+    }
+
+    if (userData.status !== "approved") {
+      message.textContent = "आपका अकाउंट अभी Owner की मंजूरी का इंतजार कर रहा है।";
       await auth.signOut();
       return;
     }
 
     message.textContent = "लॉगिन सफल! स्वागत है।";
+
   } catch (error) {
     message.textContent = "लॉगिन नहीं हुआ: " + error.message;
+  }
+}
+async function shopkeeperLogin() {
+  const email = document.getElementById("shopkeeperEmail").value.trim();
+  const password = document.getElementById("shopkeeperPassword").value;
+  const message = document.getElementById("shopkeeperMessage");
+
+  message.textContent = "Login हो रहा है...";
+
+  try {
+    const result = await auth.signInWithEmailAndPassword(email, password);
+    const doc = await db.collection("users").doc(result.user.uid).get();
+
+    if (!doc.exists) {
+      message.textContent = "यूजर की जानकारी नहीं मिली।";
+      await auth.signOut();
+      return;
+    }
+
+    const userData = doc.data();
+
+    if (userData.role !== "shopkeeper") {
+      message.textContent = "यह Shopkeeper अकाउंट नहीं है।";
+      await auth.signOut();
+      return;
+    }
+
+    if (userData.status !== "approved") {
+      message.textContent = "आपका अकाउंट Active नहीं है।";
+      await auth.signOut();
+      return;
+    }
+
+    message.textContent = "Shopkeeper Login सफल!";
+
+  } catch (error) {
+    message.textContent = "Login नहीं हुआ: " + error.message;
+  }
+}
+  async function riderLogin() {
+  const email = document.getElementById("riderEmail").value.trim();
+  const password = document.getElementById("riderPassword").value;
+  const message = document.getElementById("riderMessage");
+
+  message.textContent = "Login हो रहा है...";
+
+  try {
+    const result = await auth.signInWithEmailAndPassword(email, password);
+    const doc = await db.collection("users").doc(result.user.uid).get();
+
+    if (!doc.exists) {
+      message.textContent = "यूजर की जानकारी नहीं मिली।";
+      await auth.signOut();
+      return;
+    }
+
+    const userData = doc.data();
+
+    if (userData.role !== "rider") {
+      message.textContent = "यह Rider अकाउंट नहीं है।";
+      await auth.signOut();
+      return;
+    }
+
+    if (userData.status !== "approved") {
+      message.textContent = "आपका Rider अकाउंट Owner की मंजूरी का इंतजार कर रहा है।";
+      await auth.signOut();
+      return;
+    }
+
+    message.textContent = "Rider Login सफल!";
+
+document.getElementById("riderDashboard").style.display = "block";
+
+await db.collection("users").doc(result.user.uid).set({
+  riderStatus: "offline"
+}, { merge: true });
+
+document.getElementById("riderStatus").textContent = "Offline";
+
+  } catch (error) {
+    message.textContent = "Login नहीं हुआ: " + error.message;
+  }
+}
+  async function setRiderStatus(status) {
+  const user = auth.currentUser;
+
+  if (!user) {
+    alert("पहले Rider Login करें।");
+    return;
+  }
+
+  if (status !== "online" && status !== "offline") {
+    return;
+  }
+
+  try {
+    const userDoc = await db.collection("users").doc(user.uid).get();
+
+    if (
+      !userDoc.exists ||
+      userDoc.data().role !== "rider" ||
+      userDoc.data().status !== "approved"
+    ) {
+      alert("केवल Approved Rider अपना Status बदल सकता है।");
+      return;
+    }
+
+    await db.collection("users").doc(user.uid).update({
+      riderStatus: status
+    });
+
+    document.getElementById("riderStatus").textContent =
+      status === "online" ? "Online" : "Offline";
+
+  } catch (error) {
+    alert("Status बदल नहीं पाया: " + error.message);
   }
 }
   async function registerUser(event) {
