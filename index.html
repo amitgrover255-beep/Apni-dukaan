@@ -92,7 +92,8 @@ footer{text-align:center;padding:20px;color:#666}
 <h2>🏪 सभी दुकानें</h2>
 <div class="categories" id="categories"></div>
 
-<h2>🛍️ सामान की लिस्ट <span class="note">(डेमो प्रोडक्ट)</span></h2>
+<h2>🛍️ सामान की लिस्ट</h2>
+<p id="productsMessage" class="note"></p>
 <div class="products" id="products"></div>
 
 <div class="section">
@@ -647,7 +648,7 @@ async function addProduct(event) {
     message.textContent = "सामान सेव नहीं हुआ: " + error.message;
   }
 }
-  const categories=["सभी","किराना","कपड़े","मेडिकल","मोबाइल/इलेक्ट्रॉनिक्स","जूते-चप्पल","हार्डवेयर","कॉस्मेटिक्स","फर्नीचर","मिठाई/बेकरी","स्टेशनरी","फल-सब्जियाँ","गिफ्ट/खिलौने","बर्तन","ऑटो पार्ट्स","अन्य"];
+  const categories=["सभी","किराना","कपड़े","मेडिकल","मोबाइल/इलेक्ट्रॉनिक्स","जूते-चप्पल","हार्डवेयर","कॉस्मेटिक्स","फर्नीचर","मिठाई/बेकरी","स्टेशनरी","फल-सब्जियाँ","फल और सब्जियां","डेयरी","नाश्ता","पेय पदार्थ","गिफ्ट/खिलौने","बर्तन","ऑटो पार्ट्स","अन्य"];
 
 const productsList=[
 {name:"चावल 1 किलो",category:"किराना",price:60,emoji:"🍚"},
@@ -671,89 +672,249 @@ const productsList=[
 {name:"गिफ्ट आइटम",category:"अन्य",price:150,emoji:"🎁"}
 ];
 
-let selectedCategory="सभी";
-let cart=[];
+let selectedCategory = "सभी";
+let cart = [];
+let allProducts = [];
 
-function showCategories(){
-const box=document.getElementById("categories");
-box.innerHTML="";
-categories.forEach(category=>{
-const button=document.createElement("button");
-button.textContent=category;
-button.className=category===selectedCategory?"active":"";
-button.onclick=()=>{
-selectedCategory=category;
+function showCategories() {
+  const box = document.getElementById("categories");
+  if (!box) return;
+
+  box.innerHTML = "";
+
+  categories.forEach(category => {
+    const button = document.createElement("button");
+    button.textContent = category;
+    button.className = category === selectedCategory ? "active" : "";
+
+    button.onclick = () => {
+      selectedCategory = category;
+      showCategories();
+      showProducts();
+    };
+
+    box.appendChild(button);
+  });
+}
+
+function getSearchText() {
+  const searchBox = document.getElementById("search");
+  return searchBox ? searchBox.value.trim().toLowerCase() : "";
+}
+
+function showProducts() {
+  const box = document.getElementById("products");
+  if (!box) return;
+
+  box.innerHTML = "";
+
+  const searchText = getSearchText();
+
+  const filtered = allProducts.filter(product => {
+    const categoryMatch =
+      selectedCategory === "सभी" ||
+      product.category === selectedCategory;
+
+    const text = (
+      product.name + " " +
+      product.category + " " +
+      product.shopName + " " +
+      product.description
+    ).toLowerCase();
+
+    return categoryMatch && text.includes(searchText);
+  });
+
+  if (filtered.length === 0) {
+    box.textContent = "अभी इस श्रेणी में कोई सामान उपलब्ध नहीं है।";
+    return;
+  }
+
+  filtered.forEach(product => {
+    const card = document.createElement("div");
+    card.style.border = "1px solid #ddd";
+    card.style.borderRadius = "10px";
+    card.style.padding = "12px";
+    card.style.margin = "10px 0";
+
+    const name = document.createElement("h3");
+    name.textContent = product.name;
+
+    const shop = document.createElement("p");
+    shop.textContent = "दुकान: " + (product.shopName || "स्थानीय दुकान");
+
+    const price = document.createElement("p");
+    price.textContent = "कीमत: ₹" + product.price;
+
+    const stock = document.createElement("p");
+    stock.textContent = "स्टॉक: " + product.stock;
+
+    const button = document.createElement("button");
+    button.textContent = "कार्ट में जोड़ें";
+    button.disabled = product.stock <= 0;
+    button.onclick = () => addCart(product);
+
+    card.appendChild(name);
+    card.appendChild(shop);
+    card.appendChild(price);
+    card.appendChild(stock);
+    card.appendChild(button);
+
+    box.appendChild(card);
+  });
+}
+
+function addCart(product) {
+  if (product.stock <= 0) {
+    alert("यह सामान अभी उपलब्ध नहीं है।");
+    return;
+  }
+
+  const existing = cart.find(item => item.id === product.id);
+
+  if (existing) {
+    if (existing.qty >= product.stock) {
+      alert("इतना स्टॉक उपलब्ध नहीं है।");
+      return;
+    }
+    existing.qty++;
+  } else {
+    cart.push({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      stock: product.stock,
+      qty: 1
+    });
+  }
+
+  showCart();
+}
+
+function changeQty(id, change) {
+  const item = cart.find(product => product.id === id);
+  if (!item) return;
+
+  if (change > 0 && item.qty >= item.stock) {
+    alert("इतना स्टॉक उपलब्ध नहीं है।");
+    return;
+  }
+
+  item.qty += change;
+
+  if (item.qty <= 0) {
+    cart = cart.filter(product => product.id !== id);
+  }
+
+  showCart();
+}
+
+
+function showCart() {
+  const box = document.getElementById("cartItems");
+  if (!box) return;
+
+  box.innerHTML = "";
+  let total = 0;
+
+  if (cart.length === 0) {
+    box.textContent = "अभी कार्ट खाली है।";
+  }
+
+  cart.forEach(item => {
+    total += item.price * item.qty;
+
+    const row = document.createElement("div");
+    row.className = "cart-row";
+
+    const details = document.createElement("span");
+    details.textContent =
+      item.name + " - ₹" + item.price + " × " + item.qty;
+
+    const minus = document.createElement("button");
+    minus.textContent = "−";
+    minus.onclick = () => changeQty(item.id, -1);
+
+    const plus = document.createElement("button");
+    plus.textContent = "+";
+    plus.onclick = () => changeQty(item.id, 1);
+
+    row.appendChild(details);
+    row.appendChild(minus);
+    row.appendChild(plus);
+    box.appendChild(row);
+  });
+
+  document.getElementById("total").textContent = total;
+}
+
+
+function clearCart() {
+  cart = [];
+  showCart();
+}
+
+function placeOrder(event) {
+  event.preventDefault();
+
+  if (cart.length === 0) {
+    alert("पहले कार्ट में सामान जोड़ें।");
+    return;
+  }
+
+  alert("ऑर्डर सुविधा अभी तैयार की जा रही है। अभी आपका ऑर्डर सेव नहीं हुआ है।");
+}
+
+async function loadMarketplaceProducts() {
+  const message = document.getElementById("productsMessage");
+
+  allProducts = productsList.map((product, index) => ({
+    ...product,
+    id: "demo-" + index,
+    shopName: product.shopName || "डेमो दुकान",
+    stock: Number(product.stock ?? 10),
+    price: Number(product.price || 0),
+    description: product.description || ""
+  }));
+
+  try {
+    const snapshot = await db.collection("products")
+      .where("status", "==", "active")
+      .get();
+
+    const firebaseProducts = snapshot.docs.map(doc => {
+      const data = doc.data();
+
+      return {
+        id: doc.id,
+        name: data.name || "",
+        category: data.category || "",
+        price: Number(data.price || 0),
+        stock: Number(data.stock || 0),
+        shopName: data.shopName || "",
+        description: data.description || ""
+      };
+    });
+
+    allProducts = [...firebaseProducts, ...allProducts];
+
+    if (message) {
+      message.textContent = "दुकानों के उपलब्ध सामान दिखाए जा रहे हैं।";
+    }
+  } catch (error) {
+    console.error("Products loading error:", error);
+
+    if (message) {
+      message.textContent = "अभी दुकानों का सामान लोड नहीं हो पाया।";
+    }
+  }
+
+  showProducts();
+}
+
 showCategories();
-showProducts();
-};
-box.appendChild(button);
-});
-}
-
-function showProducts(){
-const search=document.getElementById("search").value.toLowerCase();
-const box=document.getElementById("products");
-box.innerHTML="";
-const filtered=productsList.filter(product=>{
-const matchCategory=selectedCategory==="सभी"||product.category===selectedCategory;
-const matchSearch=product.name.toLowerCase().includes(search)||product.category.toLowerCase().includes(search);
-return matchCategory&&matchSearch;
-});
-if(filtered.length===0){box.textContent="कोई सामान नहीं मिला।";return;}
-filtered.forEach(product=>{
-const card=document.createElement("div");
-card.className="product";
-card.innerHTML=`<div class="emoji">${product.emoji}</div><h3>${product.name}</h3><p>${product.category}</p><div class="price">₹${product.price}</div><button class="add">कार्ट में डालें</button>`;
-card.querySelector("button").onclick=()=>addCart(product.name);
-box.appendChild(card);
-});
-}
-
-function addCart(name){
-const product=productsList.find(p=>p.name===name);
-const existing=cart.find(p=>p.name===name);
-if(existing)existing.qty++;
-else cart.push({...product,qty:1});
 showCart();
-}
-
-function changeQty(name,change){
-const item=cart.find(p=>p.name===name);
-if(!item)return;
-item.qty+=change;
-if(item.qty<=0)cart=cart.filter(p=>p.name!==name);
-showCart();
-}
-
-function showCart(){
-const box=document.getElementById("cartItems");
-box.innerHTML="";
-let total=0;
-if(cart.length===0)box.textContent="अभी कार्ट खाली है।";
-cart.forEach(item=>{
-total+=item.price*item.qty;
-const row=document.createElement("div");
-row.className="cart-row";
-row.innerHTML=`<span>${item.name}<br>₹${item.price} × ${item.qty}</span><span><button class="minus">−</button> ${item.qty} <button class="plus">+</button></span>`;
-row.querySelector(".minus").onclick=()=>changeQty(item.name,-1);
-row.querySelector(".plus").onclick=()=>changeQty(item.name,1);
-box.appendChild(row);
-});
-document.getElementById("total").textContent=total;
-}
-
-function clearCart(){cart=[];showCart();}
-
-function placeOrder(event){
-event.preventDefault();
-if(cart.length===0){alert("पहले कार्ट में सामान डालें।");return;}
-const name=document.getElementById("customerName").value;
-alert("धन्यवाद "+name+"! आपका डेमो ऑर्डर तैयार है। यह दुकानदार को नहीं भेजा गया है।");
-}
-
-showCategories();
-showProducts();
-showCart();
+loadMarketplaceProducts();
 </script>
 </body>
 </html>
