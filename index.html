@@ -950,7 +950,12 @@ function addCart(product) {
   } else {
     cart.push({
       id: product.id,
+      shopId: product.shopId || null,
+      ownerUid: product.ownerUid || null,
+      isDemo: product.isDemo === true,
       name: product.name,
+      category: product.category || "",
+      shopName: product.shopName || "",
       price: product.price,
       stock: product.stock,
       qty: 1
@@ -1034,12 +1039,16 @@ function placeOrder(event) {
   alert("ऑर्डर सुविधा अभी तैयार की जा रही है। अभी आपका ऑर्डर सेव नहीं हुआ है।");
 }
 
+
 async function loadMarketplaceProducts() {
   const message = document.getElementById("productsMessage");
 
   allProducts = productsList.map((product, index) => ({
     ...product,
     id: "demo-" + index,
+    shopId: null,
+    ownerUid: null,
+    isDemo: true,
     shopName: product.shopName || "डेमो दुकान",
     stock: Number(product.stock ?? 10),
     price: Number(product.price || 0),
@@ -1056,6 +1065,9 @@ async function loadMarketplaceProducts() {
 
       return {
         id: doc.id,
+        shopId: data.shopId || null,
+        ownerUid: data.ownerUid || null,
+        isDemo: false,
         name: data.name || "",
         category: data.category || "",
         price: Number(data.price || 0),
@@ -1080,6 +1092,8 @@ async function loadMarketplaceProducts() {
 
   showProducts();
 }
+
+  
 
 showCategories();
 showCart();
