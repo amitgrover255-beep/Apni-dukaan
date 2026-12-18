@@ -64,6 +64,18 @@ footer{text-align:center;padding:20px;color:#666}
   </div>
   <div class="section" id="shopsPanel" style="display:none;">
   <h3>🏪 रजिस्टर्ड दुकानें</h3>
+    <input
+  id="shopSearch"
+  type="text"
+  placeholder="दुकान का नाम, इलाका या कैटेगरी खोजें..."
+  oninput="loadShops()"
+>
+
+<select id="shopStatusFilter" onchange="loadShops()">
+  <option value="all">सभी दुकानें</option>
+  <option value="active">Active दुकानें</option>
+  <option value="suspended">Suspended दुकानें</option>
+</select>
   <div id="shopsList">दुकानें लोड हो रही हैं...</div>
 </div>
 <div class="container">
@@ -125,6 +137,31 @@ footer{text-align:center;padding:20px;color:#666}
 <div class="section">
   <h2>🏪 अपनी दुकान रजिस्टर करें</h2>
   <p>दुकानदार अपनी दुकान की जानकारी भरें। दुकान अपने आप Active होगी।</p>
+  <div class="section">
+  <h3>📦 दुकान के सामान मैनेज करें</h3>
+  <p>दुकानदार अपने सामान का नाम, कीमत, कैटेगरी और स्टॉक जोड़ सकेंगे।</p>
+
+  <form onsubmit="addProduct(event)">
+    <input id="productName" placeholder="सामान का नाम" required>
+
+    <select id="productCategory" required>
+      <option value="">कैटेगरी चुनें</option>
+      <option value="किराना">किराना</option>
+      <option value="फल और सब्जियां">फल और सब्जियां</option>
+      <option value="डेयरी">डेयरी</option>
+      <option value="नाश्ता">नाश्ता</option>
+      <option value="पेय पदार्थ">पेय पदार्थ</option>
+      <option value="अन्य">अन्य</option>
+    </select>
+
+    <input id="productPrice" type="number" min="1" placeholder="कीमत ₹" required>
+    <input id="productStock" type="number" min="0" placeholder="उपलब्ध स्टॉक" required>
+    <input id="productDescription" placeholder="सामान की जानकारी">
+
+    <button class="submit" type="submit">सामान जोड़ें</button>
+    <p id="productMessage"></p>
+  </form>
+</div>
 
   <form onsubmit="registerShop(event)">
     <input id="shopName" placeholder="दुकान का नाम" required>
@@ -231,7 +268,8 @@ document.querySelector(".container").style.display = "none";
     list.textContent = "यूजर लोड नहीं हुए। अनुमति जाँचें।";
   }
   }
-  async function loadShops() {
+  
+async function loadShops() {
   const panel = document.getElementById("shopsPanel");
   const list = document.getElementById("shopsList");
 
@@ -247,9 +285,49 @@ document.querySelector(".container").style.display = "none";
     }
 
     list.innerHTML = "";
+    let found = 0;
 
     for (const doc of snapshot.docs) {
       const shop = doc.data();
+
+      // Suspension की अवधि पूरी होने पर Active करें
+      if (
+        shop.status === "suspended" &&
+        shop.suspendUntil &&
+        shop.suspendUntil.toDate() <= new Date()
+      ) {
+        await db.collection("shops").doc(doc.id).update({
+          status: "active",
+          suspendUntil: null
+        });
+
+        shop.status = "active";
+        shop.suspendUntil = null;
+      }
+
+      // दुकान खोजें और Status Filter करें
+      const searchText = document
+        .getElementById("shopSearch")
+        .value.trim().toLowerCase();
+
+      const statusFilter = document
+        .getElementById("shopStatusFilter")
+        .value;
+
+      const shopText = (
+        (shop.shopName || "") + " " +
+        (shop.area || "") + " " +
+        (shop.category || "")
+      ).toLowerCase();
+
+      if (
+        !shopText.includes(searchText) ||
+        (statusFilter !== "all" && shop.status !== statusFilter)
+      ) {
+        continue;
+      }
+
+      found++;
 
       const privateDoc = await db
         .collection("shopPrivate")
@@ -274,13 +352,103 @@ document.querySelector(".container").style.display = "none";
         " | स्थिति: " + (shop.status || "नहीं दी");
 
       item.appendChild(details);
+
+      // Suspend बटन
+      const suspendBtn = document.createElement("button");
+      suspendBtn.textContent = "Suspend करें";
+
+      suspendBtn.onclick = async () => {
+        const days = prompt(
+          "कितने दिनों के लिए Suspend करें? 1, 7, 30 या 0 (अनिश्चित समय)"
+        );
+
+        if (!["0", "1", "7", "30"].includes(days)) {
+          alert("कृपया 0, 1, 7 या 30 चुनें।");
+          return;
+        }
+
+        const until = days === "0"
+          ? null
+          : firebase.firestore.Timestamp.fromDate(
+              new Date(Date.now() + Number(days) * 24 * 60 * 60 * 1000)
+            );
+
+        try {
+          await db.collection("shops").doc(doc.id).update({
+            status: "suspended",
+            suspendUntil: until
+          });
+
+          alert("दुकान Suspend कर दी गई।");
+          loadShops();
+
+        } catch (error) {
+          alert("बदलाव नहीं हुआ: " + error.message);
+        }
+      };
+
+      // Active बटन
+      const activeBtn = document.createElement("button");
+      activeBtn.textContent = "Active करें";
+
+      activeBtn.onclick = async () => {
+        try {
+          await db.collection("shops").doc(doc.id).update({
+            status: "active",
+            suspendUntil: null
+          });
+
+          alert("दुकान फिर से Active हो गई।");
+          loadShops();
+
+        } catch (error) {
+          alert("Active नहीं हुई: " + error.message);
+        }
+      };
+
+      // Delete बटन
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "दुकान Delete करें";
+      deleteBtn.style.background = "#b00020";
+      deleteBtn.style.color = "white";
+
+      deleteBtn.onclick = async () => {
+        if (!confirm("क्या आप इस दुकान को हमेशा के लिए Delete करना चाहते हैं?")) {
+          return;
+        }
+
+        try {
+          const batch = db.batch();
+
+          batch.delete(db.collection("shops").doc(doc.id));
+          batch.delete(db.collection("shopPrivate").doc(doc.id));
+
+          await batch.commit();
+
+          alert("दुकान Delete हो गई।");
+          loadShops();
+
+        } catch (error) {
+          alert("दुकान Delete नहीं हुई: " + error.message);
+        }
+      };
+
+      item.appendChild(suspendBtn);
+      item.appendChild(activeBtn);
+      item.appendChild(deleteBtn);
+
       list.appendChild(item);
+    }
+
+    if (found === 0) {
+      list.textContent = "कोई दुकान नहीं मिली।";
     }
 
   } catch (error) {
     list.textContent = "दुकानें लोड नहीं हुईं: " + error.message;
   }
 }
+
   async function approveUser(uid) {
   try {
     await db.collection("users").doc(uid).update({
@@ -415,7 +583,71 @@ async function registerShop(event) {
   }
 }
 
-const categories=["सभी","किराना","कपड़े","मेडिकल","मोबाइल/इलेक्ट्रॉनिक्स","जूते-चप्पल","हार्डवेयर","कॉस्मेटिक्स","फर्नीचर","मिठाई/बेकरी","स्टेशनरी","फल-सब्जियाँ","गिफ्ट/खिलौने","बर्तन","ऑटो पार्ट्स","अन्य"];
+async function addProduct(event) {
+  event.preventDefault();
+
+  const user = auth.currentUser;
+  const message = document.getElementById("productMessage");
+
+  if (!user) {
+    message.textContent = "पहले दुकानदार अकाउंट से Login करें।";
+    return;
+  }
+
+  const name = document.getElementById("productName").value.trim();
+  const category = document.getElementById("productCategory").value;
+  const price = Number(document.getElementById("productPrice").value);
+  const stock = Number(document.getElementById("productStock").value);
+  const description = document.getElementById("productDescription").value.trim();
+
+  if (price <= 0 || stock < 0) {
+    message.textContent = "कीमत और स्टॉक सही भरें।";
+    return;
+  }
+
+  message.textContent = "सामान सेव हो रहा है...";
+
+  try {
+    const userDoc = await db.collection("users").doc(user.uid).get();
+
+    if (
+      !userDoc.exists ||
+      userDoc.data().role !== "shopkeeper" ||
+      userDoc.data().status !== "approved"
+    ) {
+      message.textContent = "केवल Active दुकानदार सामान जोड़ सकता है।";
+      return;
+    }
+
+    const shopDoc = await db.collection("shops").doc(user.uid).get();
+
+    if (!shopDoc.exists || shopDoc.data().status !== "active") {
+      message.textContent = "पहले Active दुकान रजिस्टर करें।";
+      return;
+    }
+
+    await db.collection("products").add({
+      ownerUid: user.uid,
+      shopId: user.uid,
+      shopName: shopDoc.data().shopName,
+      name: name,
+      category: category,
+      price: price,
+      stock: stock,
+      description: description,
+      status: "active",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    message.textContent = "सामान सफलतापूर्वक सेव हो गया!";
+    message.style.color = "green";
+    event.target.reset();
+
+  } catch (error) {
+    message.textContent = "सामान सेव नहीं हुआ: " + error.message;
+  }
+}
+  const categories=["सभी","किराना","कपड़े","मेडिकल","मोबाइल/इलेक्ट्रॉनिक्स","जूते-चप्पल","हार्डवेयर","कॉस्मेटिक्स","फर्नीचर","मिठाई/बेकरी","स्टेशनरी","फल-सब्जियाँ","गिफ्ट/खिलौने","बर्तन","ऑटो पार्ट्स","अन्य"];
 
 const productsList=[
 {name:"चावल 1 किलो",category:"किराना",price:60,emoji:"🍚"},
