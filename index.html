@@ -298,7 +298,8 @@ document.querySelector(".container").style.display = "none";
     message.textContent = "रजिस्ट्रेशन नहीं हुआ: " + (error.message || "फिर कोशिश करें");
   }
   }
-  async function registerShop(event) {
+  
+async function registerShop(event) {
   event.preventDefault();
 
   const user = auth.currentUser;
@@ -320,23 +321,36 @@ document.querySelector(".container").style.display = "none";
     }
 
     const shopRef = db.collection("shops").doc(user.uid);
-    const existing = await shopRef.get();
+    const privateRef = db.collection("shopPrivate").doc(user.uid);
 
-    if (existing.exists) {
-      message.textContent = "आपकी दुकान पहले से रजिस्टर है।";
+    const shopDoc = await shopRef.get();
+    const privateDoc = await privateRef.get();
+
+    if (shopDoc.exists || privateDoc.exists) {
+      message.textContent = "दुकान पहले से रजिस्टर है।";
       return;
     }
 
-    await shopRef.set({
+    const batch = db.batch();
+
+    batch.set(shopRef, {
       ownerUid: user.uid,
       shopName: document.getElementById("shopName").value.trim(),
-      ownerName: document.getElementById("shopOwner").value.trim(),
-      mobile: document.getElementById("shopMobile").value.trim(),
-      address: document.getElementById("shopAddress").value.trim(),
+      area: document.getElementById("shopArea").value.trim(),
       category: document.getElementById("shopCategory").value,
       status: "active",
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
+
+    batch.set(privateRef, {
+      ownerUid: user.uid,
+      ownerName: document.getElementById("shopOwner").value.trim(),
+      mobile: document.getElementById("shopMobile").value.trim(),
+      address: document.getElementById("shopAddress").value.trim(),
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    await batch.commit();
 
     message.textContent = "दुकान सफलतापूर्वक रजिस्टर हो गई!";
     message.style.color = "green";
@@ -345,7 +359,8 @@ document.querySelector(".container").style.display = "none";
   } catch (error) {
     message.textContent = "दुकान रजिस्टर नहीं हुई: " + error.message;
   }
-  }
+}
+
 const categories=["सभी","किराना","कपड़े","मेडिकल","मोबाइल/इलेक्ट्रॉनिक्स","जूते-चप्पल","हार्डवेयर","कॉस्मेटिक्स","फर्नीचर","मिठाई/बेकरी","स्टेशनरी","फल-सब्जियाँ","गिफ्ट/खिलौने","बर्तन","ऑटो पार्ट्स","अन्य"];
 
 const productsList=[
