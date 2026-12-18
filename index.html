@@ -120,8 +120,27 @@ footer{text-align:center;padding:20px;color:#666}
 </form>
 </div>
 <div class="section">
-  <h2>🤝 दुकानदार बनें</h2>
-<p>अपनी दुकान Apni Dukaan पर जोड़ें और ज्यादा ग्राहकों तक पहुँचें।</p>
+  <h2>🏪 अपनी दुकान रजिस्टर करें</h2>
+  <p>दुकानदार अपनी दुकान की जानकारी भरें। दुकान अपने आप Active होगी।</p>
+
+  <form onsubmit="registerShop(event)">
+    <input id="shopName" placeholder="दुकान का नाम" required>
+    <input id="shopOwner" placeholder="मालिक का नाम" required>
+    <input id="shopMobile" type="tel" maxlength="10" pattern="[0-9]{10}" placeholder="10 अंकों का मोबाइल नंबर" required>
+    <input id="shopAddress" placeholder="दुकान का पूरा पता" required>
+
+    <select id="shopCategory" required>
+      <option value="">दुकान की कैटेगरी चुनें</option>
+      <option value="किराना">किराना</option>
+      <option value="कपड़े">कपड़े</option>
+      <option value="मेडिकल">मेडिकल</option>
+      <option value="मोबाइल/इलेक्ट्रॉनिक्स">मोबाइल/इलेक्ट्रॉनिक्स</option>
+      <option value="अन्य">अन्य</option>
+    </select>
+
+    <button class="submit" type="submit">दुकान रजिस्टर करें</button>
+    <p id="shopMessage"></p>
+  </form>
 </div>
 <div class="section">
 <h2>🚴 डिलीवरी पार्टनर बनें</h2>
@@ -223,7 +242,7 @@ document.querySelector(".container").style.display = "none";
   }
   async function customerLogin() {
   const email = document.getElementById("customerEmail").value.trim();
-    alert("Customer Login बटन काम कर रहा है!");
+    
   const password = document.getElementById("customerPassword").value;
   const message = document.getElementById("customerMessage");
 
@@ -264,11 +283,13 @@ document.querySelector(".container").style.display = "none";
       email: email,
       mobile: mobile,
       role: role,
-      status: "pending",
+      status: role === "shopkeeper" ? "approved" : "pending",
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
 
-    message.textContent = "रजिस्ट्रेशन सफल! Owner की मंजूरी के बाद अकाउंट सक्रिय होगा।";
+    message.textContent = role === "shopkeeper"
+  ? "दुकानदार अकाउंट सफलतापूर्वक Active हो गया!"
+  : "रजिस्ट्रेशन सफल! Owner की मंजूरी के बाद अकाउंट सक्रिय होगा।";
     message.style.color = "green";
     event.target.reset();
     await auth.signOut();
